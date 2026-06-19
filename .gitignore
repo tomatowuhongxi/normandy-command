@@ -1,0 +1,6 @@
+.DS_Store
+.netlify/
+
+outputs/normandy-command-dist/
+outputs/normandy-command-web.zip
+outputs/manual-20260614/

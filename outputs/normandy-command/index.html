@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>诺曼底：最高指挥部</title>
+    <link rel="stylesheet" href="./styles.css?v=20260614-tutorial-rules" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="kicker">Operation Overlord</span>
+          <h1>诺曼底：最高指挥部</h1>
+        </div>
+        <div class="war-clock">
+          <span id="clock">1944-06-06 05:30</span>
+          <button id="pauseButton" class="icon-button" title="暂停/继续">▶</button>
+          <button id="speedButton" class="text-button">速度 x1</button>
+          <button id="tutorialButton" class="text-button">教程</button>
+          <button id="returnSetupButton" class="text-button return-button">返回选边</button>
+        </div>
+      </header>
+
+      <section id="setup" class="setup-screen">
+        <div class="setup-copy">
+          <span class="kicker">第一版原型</span>
+          <h2>选择你的最高指挥部</h2>
+          <p>在多海滩诺曼底战区中查看态势、直接指挥部队、绘制进攻箭头，并用即时暂停掌控战役节奏。</p>
+        </div>
+        <div class="faction-grid">
+          <button class="faction-card allied" data-faction="allied">
+            <span>盟军远征军</span>
+            <strong>登陆、扩张、空海优势</strong>
+            <small>建立滩头阵地，突破圣洛和卡昂方向。</small>
+          </button>
+          <button class="faction-card axis" data-faction="axis">
+            <span>德军西线司令部</span>
+            <strong>迟滞、防御、装甲反击</strong>
+            <small>判断主攻方向，守住纵深节点并切断补给。</small>
+          </button>
+        </div>
+      </section>
+
+      <section id="game" class="game-shell hidden">
+        <aside class="left-panel">
+          <div class="panel-section" data-panel="orders">
+            <button class="panel-toggle" type="button">
+              <span class="panel-icon">OPS</span>
+              <span>作战计划</span>
+              <span class="panel-caret">▾</span>
+            </button>
+            <div class="panel-content">
+              <div class="tool-row">
+                <button class="mode-button active" data-mode="view">查看</button>
+                <button class="mode-button" data-mode="offensive">箭头</button>
+                <button class="mode-button" data-mode="support">支援</button>
+              </div>
+              <div class="stance-row">
+                <label>姿态</label>
+                <select id="stanceSelect">
+                  <option value="cautious">谨慎</option>
+                  <option value="standard" selected>标准</option>
+                  <option value="assault">强攻</option>
+                </select>
+              </div>
+              <div class="stance-row">
+                <label>支援</label>
+                <select id="supportSelect"></select>
+              </div>
+              <p id="modeHint" class="hint">点击区块查看情况；勾选部队后切到“箭头”可直接下达移动/进攻。</p>
+            </div>
+          </div>
+
+          <div class="panel-section collapsed" data-panel="plans">
+            <button class="panel-toggle" type="button">
+              <span class="panel-icon">ARR</span>
+              <span>当前箭头</span>
+              <span class="panel-caret">▾</span>
+            </button>
+            <div class="panel-content">
+              <div id="planList" class="plan-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-section collapsed" data-panel="support">
+            <button class="panel-toggle" type="button">
+              <span class="panel-icon">SUP</span>
+              <span>支援资源</span>
+              <span class="panel-caret">▾</span>
+            </button>
+            <div class="panel-content">
+              <div id="supportStats" class="resource-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-section collapsed" data-panel="assets">
+            <button class="panel-toggle" type="button">
+              <span class="panel-icon">AIR</span>
+              <span>空海军</span>
+              <span class="panel-caret">▾</span>
+            </button>
+            <div class="panel-content">
+              <h3 id="assetName">未选择</h3>
+              <div id="assetStats" class="stat-list"></div>
+              <div class="unit-actions">
+                <button id="assignAssetButton" class="text-button">指派至选区</button>
+                <button id="clearAssetButton" class="text-button">撤回</button>
+                <button id="deselectAssetButton" class="text-button">取消选择</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-section log-section">
+            <span class="section-label">战报</span>
+            <div id="log" class="log"></div>
+          </div>
+        </aside>
+
+        <section class="center-column">
+          <div class="center-top-panel">
+            <div class="faction-summary">
+              <div>
+                <span class="panel-icon">HQ</span>
+                <h2 id="factionName">盟军远征军</h2>
+                <p id="factionBrief">建立登陆场并向内陆推进。</p>
+              </div>
+              <div class="legend">
+                <div><span class="legend-swatch allied-swatch"></span>盟军控制 / 盟军部队</div>
+                <div><span class="legend-swatch axis-swatch"></span>德军控制 / 德军部队</div>
+                <div><span class="legend-swatch contested-swatch"></span>争夺区域</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="map-wrap">
+            <svg id="map" viewBox="0 0 1100 690" role="img" aria-label="诺曼底战区地图">
+            <defs>
+              <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0b0d0b" flood-opacity="0.32" />
+              </filter>
+              <marker id="arrowHead" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+                <path d="M 0 0 L 12 6 L 0 12 z" fill="#d6c17a"></path>
+              </marker>
+            </defs>
+            <rect width="1100" height="690" class="sea" />
+            <path class="coast" d="M0,430 C56,392 112,374 166,354 C126,326 93,288 82,235 C70,174 91,112 142,76 C194,39 270,48 309,93 C347,136 348,199 314,248 C288,286 250,310 198,326 C252,342 331,335 416,306 C520,270 624,272 724,246 C846,214 956,174 1100,96 L1100,690 L0,690 Z" />
+            <g class="real-map-base">
+              <path class="normandy-boundary" d="M145,74 C195,42 264,47 305,88 C350,133 354,195 319,248 C292,288 249,316 198,330 C262,348 342,338 420,310 C526,272 630,274 727,248 C846,216 956,176 1094,102 L1098,620 C1012,630 938,614 858,640 C749,675 642,631 546,650 C444,670 339,641 248,658 C151,676 75,622 2,634 L0,430 C54,394 112,374 166,356 C123,326 91,286 80,236 C67,174 92,111 145,74 Z" />
+              <path class="regional-road major-road" d="M72,520 C168,492 256,458 354,430 C470,396 592,365 710,326 C830,287 942,224 1056,142" />
+              <path class="regional-road major-road" d="M180,285 C225,335 264,388 300,462 C334,530 380,590 470,640" />
+              <path class="regional-road" d="M210,424 C314,405 420,414 520,446 C630,482 724,518 820,536 C920,554 1004,520 1070,474" />
+              <path class="regional-road" d="M565,355 C636,374 706,397 764,430 C820,462 860,505 894,552" />
+              <path class="regional-road" d="M164,150 C187,212 195,274 185,340 C176,400 150,455 118,510" />
+              <path class="regional-road minor-road" d="M405,292 C412,344 433,393 468,438 C514,498 565,542 624,579" />
+              <path class="regional-road minor-road" d="M690,248 C687,303 697,357 724,408 C751,462 785,509 829,552" />
+              <text class="sea-label" x="304" y="93">英吉利海峡</text>
+              <g class="town-labels">
+                <circle cx="165" cy="128" r="4" /><text x="176" y="133">瑟堡</text>
+                <circle cx="245" cy="372" r="4" /><text x="257" y="377">圣梅尔埃格利斯</text>
+                <circle cx="298" cy="462" r="4" /><text x="310" y="467">卡朗唐</text>
+                <circle cx="420" cy="580" r="4" /><text x="433" y="585">圣洛</text>
+                <circle cx="580" cy="455" r="4" /><text x="593" y="460">贝叶</text>
+                <circle cx="792" cy="502" r="4" /><text x="805" y="507">卡昂</text>
+                <circle cx="970" cy="440" r="4" /><text x="982" y="445">奥恩桥</text>
+                <circle cx="1040" cy="140" r="4" /><text x="972" y="136">勒阿弗尔</text>
+              </g>
+              <g class="route-shields">
+                <rect x="542" y="374" width="36" height="20" rx="4" /><text x="560" y="388">N13</text>
+                <rect x="725" y="405" width="36" height="20" rx="4" /><text x="743" y="419">N13</text>
+                <rect x="330" y="438" width="42" height="20" rx="4" /><text x="351" y="452">N174</text>
+                <rect x="870" y="535" width="36" height="20" rx="4" /><text x="888" y="549">A13</text>
+              </g>
+            </g>
+            <g class="terrain-surface">
+              <path class="terrain-plain" d="M435,313 C555,272 676,254 818,220 C921,196 1014,160 1096,112 L1098,689 L482,689 C530,604 567,537 602,454 C642,358 706,318 815,292 C723,302 628,326 535,382 C492,394 461,368 435,313 Z" />
+              <path class="terrain-bocage" d="M150,438 C224,397 332,398 430,443 C522,486 571,561 540,662 L278,689 L0,689 L0,424 C42,410 88,402 150,438 Z" />
+              <path class="terrain-marsh" d="M104,343 C166,310 251,314 322,354 C384,390 397,455 340,507 C280,559 183,550 117,498 C56,450 52,381 104,343 Z" />
+              <path class="terrain-upland" d="M52,80 C116,38 214,54 253,124 C293,196 244,276 143,286 C58,294 18,227 35,154 C40,128 42,104 52,80 Z" />
+              <path class="terrain-valley" d="M853,250 C895,278 926,330 935,398 C946,482 906,566 840,626 C806,589 788,546 800,493 C811,445 847,412 858,364 C869,317 842,282 853,250 Z" />
+            </g>
+            <g class="map-detail">
+              <path class="contour contour-major" d="M66,127 C98,83 174,78 213,116 C255,157 236,218 184,244 C123,276 64,240 62,177 C61,158 60,141 66,127 Z" />
+              <path class="contour" d="M96,142 C125,111 179,111 202,145 C224,179 206,219 166,230 C122,242 88,215 88,175 C88,160 89,150 96,142 Z" />
+              <path class="contour" d="M124,155 C145,139 178,143 190,166 C202,190 185,213 157,217 C128,221 110,200 113,176 C115,166 118,160 124,155 Z" />
+              <path class="contour contour-minor" d="M42,216 C80,283 173,304 243,264 C286,239 305,194 286,143" />
+              <path class="contour contour-minor" d="M84,246 C127,280 194,282 239,242 C267,218 276,178 260,137" />
+              <path class="contour contour-minor" d="M126,259 C168,270 211,256 237,222 C255,198 259,169 249,141" />
+              <path class="contour contour-major" d="M66,360 C135,325 236,326 314,371 C382,410 395,476 337,526 C269,586 151,559 85,496 C34,447 26,389 66,360 Z" />
+              <path class="contour" d="M103,379 C161,351 238,355 295,392 C347,426 353,477 310,516 C258,564 169,543 121,493 C85,455 75,402 103,379 Z" />
+              <path class="contour contour-minor" d="M145,402 C189,382 248,388 286,417 C324,446 325,481 291,511 C251,546 185,531 151,492 C125,463 116,416 145,402 Z" />
+              <path class="contour contour-major" d="M240,478 C309,428 420,442 486,504 C556,570 520,650 410,672 C306,692 215,632 216,548 C216,517 224,493 240,478 Z" />
+              <path class="contour" d="M282,500 C335,466 415,475 462,525 C512,579 483,636 407,650 C330,664 263,621 261,558 C260,533 267,514 282,500 Z" />
+              <path class="contour" d="M323,526 C361,505 414,514 440,549 C466,584 443,623 394,628 C348,634 310,606 311,567 C312,548 316,536 323,526 Z" />
+              <path class="contour contour-minor" d="M254,616 C321,674 438,683 506,624" />
+              <path class="contour contour-minor" d="M246,571 C322,621 444,623 514,563" />
+              <path class="contour contour-minor" d="M270,525 C342,563 440,562 495,518" />
+              <path class="contour contour-major" d="M430,360 C504,318 620,320 688,366 C747,406 746,473 689,518 C620,572 494,550 431,486 C388,442 387,386 430,360 Z" />
+              <path class="contour" d="M471,382 C526,352 610,356 658,393 C704,429 698,477 650,509 C590,549 503,531 459,482 C429,449 433,403 471,382 Z" />
+              <path class="contour contour-minor" d="M508,404 C552,385 613,391 644,418 C675,445 665,481 630,501 C583,528 523,515 494,481 C474,457 479,418 508,404 Z" />
+              <path class="contour contour-major" d="M575,395 C656,348 774,355 849,412 C925,471 906,562 820,620 C730,682 598,636 562,540 C541,484 539,424 575,395 Z" />
+              <path class="contour" d="M619,420 C681,387 768,392 820,438 C877,488 858,558 792,596 C723,637 627,605 599,534 C584,493 589,443 619,420 Z" />
+              <path class="contour" d="M661,447 C704,426 763,432 797,466 C833,501 816,549 771,573 C721,599 660,575 640,528 C628,499 635,461 661,447 Z" />
+              <path class="contour contour-minor" d="M707,388 C795,392 873,441 897,512" />
+              <path class="contour contour-minor" d="M690,424 C769,431 838,476 862,535" />
+              <path class="contour contour-minor" d="M684,461 C748,470 802,506 823,553" />
+              <path class="contour contour-major" d="M856,263 C910,304 943,365 938,438 C934,512 893,589 829,637" />
+              <path class="contour" d="M884,291 C923,331 943,385 932,446 C921,510 884,570 830,610" />
+              <path class="contour contour-minor" d="M912,321 C935,358 944,402 932,451 C919,502 889,548 846,584" />
+              <path class="contour beach-ridge" d="M120,330 C205,304 304,327 360,369" />
+              <path class="contour beach-ridge" d="M304,312 C401,286 509,301 588,342" />
+              <path class="contour beach-ridge" d="M516,292 C624,268 731,267 831,300" />
+              <path class="contour beach-ridge" d="M746,252 C850,224 955,205 1060,144" />
+              <path class="river river-major" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
+              <path class="river-label-path" id="orneRiver" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
+              <path class="river" d="M235,60 C199,126 199,190 225,255 C242,302 255,374 247,447" />
+              <path class="river" d="M146,214 C165,276 197,323 239,354 C270,377 286,430 278,488" />
+              <path class="river river-major" d="M354,684 C351,626 384,594 434,562 C476,535 491,494 470,455 C451,420 402,399 354,380" />
+              <path class="river" d="M552,366 C513,395 482,423 462,455 C442,487 396,494 348,480" />
+              <path class="river" d="M728,283 C710,336 721,391 764,430 C794,457 811,501 800,548" />
+              <path class="river" d="M1000,170 C956,244 968,318 1032,390" />
+              <path class="road" d="M144,154 L185,360 L270,465 L415,585 L535,445 L770,500 L940,390" />
+              <path class="road" d="M405,335 L535,445 L585,312 L730,285 L870,246" />
+              <text x="112" y="276">Cotentin</text>
+              <text x="558" y="251">Calvados Coast</text>
+              <text x="716" y="642">Normandy Interior</text>
+              <text class="terrain-label" x="246" y="445">Carentan marshes</text>
+              <text class="terrain-label" x="366" y="622">Saint-Lo hills</text>
+              <text class="terrain-label" x="798" y="548">Orne valley</text>
+            </g>
+            <g id="connections"></g>
+            <g id="regions"></g>
+            <g class="hydro-overlay">
+              <path class="river-overlay river-overlay-major" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
+              <path class="river-overlay" d="M235,60 C199,126 199,190 225,255 C242,302 255,374 247,447" />
+              <path class="river-overlay" d="M146,214 C165,276 197,323 239,354 C270,377 286,430 278,488" />
+              <path class="river-overlay river-overlay-major" d="M354,684 C351,626 384,594 434,562 C476,535 491,494 470,455 C451,420 402,399 354,380" />
+              <path class="river-overlay" d="M552,366 C513,395 482,423 462,455 C442,487 396,494 348,480" />
+              <path class="river-overlay" d="M728,283 C710,336 721,391 764,430 C794,457 811,501 800,548" />
+              <path class="river-overlay" d="M1000,170 C956,244 968,318 1032,390" />
+              <text class="river-name" x="877" y="486">Orne</text>
+              <text class="river-name" x="420" y="547">Vire</text>
+              <text class="river-name" x="502" y="433">Aure</text>
+              <text class="river-name" x="196" y="424">Douve</text>
+              <text class="river-name" x="208" y="244">Merderet</text>
+              <text class="river-name" x="748" y="454">Seulles</text>
+            </g>
+            <g id="airSeaAssets"></g>
+            <g id="plans"></g>
+            <g id="battleMarkers"></g>
+            <g id="regionLabels"></g>
+            <g id="units"></g>
+            </svg>
+          </div>
+
+          <div class="center-bottom-panel">
+            <div class="selected-summary">
+              <div class="selected-title">
+                <span class="panel-icon">LOC</span>
+                <div>
+                  <span class="section-label">选中区域 / 军队状态</span>
+                  <h3 id="regionName">未选择</h3>
+                </div>
+              </div>
+              <div id="regionStats" class="stat-list"></div>
+              <div class="unit-actions">
+                <button id="splitUnitButton" class="text-button">拆分</button>
+                <button id="mergeUnitButton" class="text-button">合并</button>
+                <button id="retreatUnitButton" class="text-button">撤退</button>
+              </div>
+              <div id="unitList" class="unit-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="right-panel">
+          <div class="panel-section">
+            <span class="section-label">战役目标</span>
+            <div id="objectives" class="objective-list"></div>
+          </div>
+          <div class="panel-section">
+            <span class="section-label">战区态势</span>
+            <div id="scoreBoard" class="score-board"></div>
+          </div>
+          <div class="panel-section">
+            <span class="section-label">正在作战</span>
+            <div id="battleList" class="battle-list"></div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="resultModal" class="result-modal hidden">
+        <div class="result-card">
+          <span class="kicker">战役结算</span>
+          <h2 id="resultTitle">胜利</h2>
+          <p id="resultReason"></p>
+          <div id="resultStats" class="result-stats"></div>
+          <div class="result-actions">
+            <button id="resultCloseButton" class="text-button">继续查看战场</button>
+            <button id="resultRestartButton" class="text-button">返回选边</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tutorialModal" class="tutorial-modal hidden">
+        <div class="tutorial-card">
+          <div class="tutorial-head">
+            <div>
+              <span class="kicker">新手教程</span>
+              <h2>战役规则速览</h2>
+            </div>
+            <button id="tutorialCloseButton" class="text-button">关闭</button>
+          </div>
+
+          <div class="tutorial-grid">
+            <article>
+              <h3>你的目标</h3>
+              <p>选择阵营后，在诺曼底多海滩战区争夺控制区、胜利点和有效战力。盟军需要稳固登陆场并夺取纵深目标；德军需要压制滩头、保存装甲并反击关键节点。</p>
+            </article>
+            <article>
+              <h3>基本操作</h3>
+              <p>点击区块查看态势。点击地图上的陆军军牌可直接选中单支己方部队；右键取消陆军或空海军选择。空格键暂停或继续。</p>
+            </article>
+            <article>
+              <h3>兵力</h3>
+              <p>单位剩余战斗人员与装备。兵力越低，攻击、防御和持续作战能力越弱；归零后单位失去战斗力。</p>
+            </article>
+            <article>
+              <h3>组织</h3>
+              <p>单位当前队形、指挥链和战斗秩序。组织影响攻防效率，低组织部队更容易败退，脱离战斗后会逐步恢复。</p>
+            </article>
+            <article>
+              <h3>补给</h3>
+              <p>弹药、燃料、口粮和交通保障。补给越高，单位越能发挥完整战力；在不利控制区或撤退后会下降。</p>
+            </article>
+            <article>
+              <h3>区块补给</h3>
+              <p>区块补给代表道路、港口、滩头和后勤通路状态。部队停留或作战时会受所在区块补给影响；补给低的区域更难维持攻势，撤退和反复争夺也会拖累部队补给。</p>
+            </article>
+            <article>
+              <h3>士气</h3>
+              <p>单位承受损耗后继续作战的意愿。士气目前主要受拆分、撤退和战斗损耗影响，是判断部队状态的重要参考。</p>
+            </article>
+            <article>
+              <h3>地形</h3>
+              <p>区块地形会改变战斗节奏。海滩适合登陆但容易受舰炮和岸防影响；村镇、城市和港口更利于防守；湿地、道路枢纽和内陆树篱会放慢推进并增加组织消耗。</p>
+            </article>
+            <article>
+              <h3>防御</h3>
+              <p>防御是区块工事、地形遮蔽和守军阵地的综合值。进攻时敌方防御越高，推进越慢，攻击方更容易损失组织和兵力；支援火力可以临时削弱部分防御。</p>
+            </article>
+          </div>
+
+          <div class="tutorial-section">
+            <h3>支援类型</h3>
+            <div class="tutorial-command-list support-guide">
+              <div><strong>舰炮</strong><span>仅能打击海滩区域，对敌军造成约 10 点兵力伤害，并削弱组织和防御。</span></div>
+              <div><strong>炮兵</strong><span>全图可用，对目标区块敌军造成约 5 点兵力伤害，适合在陆军进攻前压低守军组织。</span></div>
+              <div><strong>空降</strong><span>作用于有己方部队的区域，为己方恢复约 10 点兵力，并小幅恢复组织与补给。</span></div>
+              <div><strong>空袭</strong><span>全图打击敌军，主要压低敌方组织，同时造成少量兵力与补给损失。</span></div>
+              <div><strong>岸炮</strong><span>仅能打击海滩区域，是德军反登陆火力，会削弱敌方登陆部队兵力、组织和防御。</span></div>
+              <div><strong>装甲反击</strong><span>强化己方部队，恢复组织和部分兵力，适合在关键节点准备反推。</span></div>
+              <div><strong>夜间机动</strong><span>强化己方机动准备，恢复组织和补给，适合给即将移动或撤退的部队续航。</span></div>
+            </div>
+          </div>
+
+          <div class="tutorial-section">
+            <h3>指令说明</h3>
+            <div class="tutorial-command-list">
+              <div><strong>查看</strong><span>只查看区块控制、驻军、战斗和补给，不会下达命令。</span></div>
+              <div><strong>箭头</strong><span>选中一支或多支己方陆军后，点击目标区块创建移动或进攻箭头。姿态会影响推进速度与损耗。</span></div>
+              <div><strong>支援</strong><span>先选择支援类型，再点目标区块。舰炮只打海滩，炮兵全图打击敌军，空降恢复己方部队。</span></div>
+              <div><strong>拆分</strong><span>把一支己方部队拆成两支，适合分兵占区或拉长战线。</span></div>
+              <div><strong>合并</strong><span>把同一区块、同军种的多支己方部队合并为一支更强部队。</span></div>
+              <div><strong>撤退</strong><span>把选中己方部队撤到最近友方或无敌军区域，并受到组织、士气和补给惩罚。</span></div>
+              <div><strong>空海军</strong><span>点击 AIR / NAV 军牌后指派目标。空军缓慢消耗敌军并支援进攻；海军压制沿岸并可与敌方空海军交战。</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script src="./app.js?v=20260614-tutorial-rules"></script>
+  </body>
+</html>
