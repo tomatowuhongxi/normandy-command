@@ -4,3 +4,12 @@
 outputs/normandy-command-dist/
 outputs/normandy-command-web.zip
 outputs/manual-20260614/
+outputs/normandy-command/.vercel/
+outputs/normandy-command/sound-previews/
+outputs/normandy-command/tools/
+outputs/normandy-command/assets/sfx/
+outputs/normandy-command/assets/battleThemeA.mp3
+outputs/normandy-command/assets/eisenhower-cutout-preview.png
+outputs/normandy-command/assets/eisenhower-cutout.png
+outputs/normandy-command/assets/eisenhower-general.jpg
+outputs/normandy-command/assets/normandy-map-reference.jpeg

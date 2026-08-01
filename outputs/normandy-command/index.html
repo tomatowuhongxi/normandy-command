@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>诺曼底：最高指挥部</title>
-    <link rel="stylesheet" href="./styles.css?v=20260614-tutorial-rules" />
+    <link rel="stylesheet" href="./styles.css?v=20260728-achievement-feedback" />
   </head>
   <body>
     <main class="app">
@@ -17,27 +17,177 @@
           <span id="clock">1944-06-06 05:30</span>
           <button id="pauseButton" class="icon-button" title="暂停/继续">▶</button>
           <button id="speedButton" class="text-button">速度 x1</button>
+          <button id="musicButton" class="text-button music-button" title="打开司令部电台">电台</button>
+          <button id="achievementButton" class="text-button achievement-button" title="查看战役成就">成就</button>
           <button id="tutorialButton" class="text-button">教程</button>
           <button id="returnSetupButton" class="text-button return-button">返回选边</button>
         </div>
       </header>
 
-      <section id="setup" class="setup-screen">
+      <section id="story" class="story-screen">
+        <div class="story-tactical-layer" aria-hidden="true">
+          <span class="story-scanline"></span>
+          <span class="story-compass"></span>
+          <span class="story-vector story-vector-one"></span>
+          <span class="story-vector story-vector-two"></span>
+        </div>
+        <div class="story-frame">
+          <div class="story-header">
+            <span class="story-code">CLASSIFIED / TEMPORAL INCIDENT</span>
+            <span>1944-06-06</span>
+          </div>
+          <div class="story-window" aria-label="战役背景故事">
+            <div class="story-scroll">
+              <p>诺曼底战役结束后，德军西线司令官在废墟般的指挥部中确认了一件事：历史已经抛弃了他。</p>
+              <p>海岸失守，装甲预备队被切断，盟军的旗帜正在向纵深推进。就在战报一封接一封送达时，他打开了祖辈留下的传家宝怀表。</p>
+              <p>那枚怀表并非普通遗物。齿轮倒转，秒针逆行，炮火、潮水、命令与死亡一同被拖回清晨。</p>
+              <p>时间回到了登陆开始前。</p>
+              <p>但这一次，秘密并没有只属于德军。盟军情报部门截获了异常电讯，也得到了“有人正在扭转时光”的消息。</p>
+              <p>双方都知道，未来已经泄露。每一次部署、每一道箭头、每一次支援，都可能让战役偏离原本的轨迹。</p>
+              <p>历史将不再一如既往。</p>
+            </div>
+            <button id="storySpeedButton" class="story-speed-hold" type="button" aria-label="长按加速故事滚动">
+              <span>长按加速</span>
+            </button>
+          </div>
+          <div class="story-actions">
+            <button id="storyContinueButton" class="story-button" type="button">
+              <span class="story-button-progress" aria-hidden="true"></span>
+              <span>长按进入作战终端</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="training" class="training-screen hidden">
+        <div class="training-layout">
+          <aside class="training-brief">
+            <span class="kicker">Boot Camp / Field Tutorial</span>
+            <h2>作战入门训练</h2>
+            <p>跟随终端提示完成一次作战终端演练。系统会自动检测动作并进入下一项，不需要手动确认。</p>
+            <div id="trainingProgress" class="training-progress"></div>
+            <div class="training-actions">
+              <button id="trainingSkipButton" class="text-button">跳过训练</button>
+              <button id="trainingNextButton" class="text-button return-button" disabled>自动推进</button>
+            </div>
+          </aside>
+
+          <section class="training-board">
+            <div class="training-command-card">
+              <span id="trainingStepCode" class="panel-icon">TRN</span>
+              <div>
+                <h3 id="trainingStepTitle">等待终端</h3>
+                <p id="trainingStepText">按提示完成当前动作，系统会自动进入下一项。</p>
+              </div>
+            </div>
+
+            <div id="trainingMap" class="training-map" aria-label="新手教程沙盘">
+              <button class="training-region training-region-utah" data-training-region="utah" type="button">
+                <span>犹他</span>
+              </button>
+              <button class="training-region training-region-omaha" data-training-region="omaha" type="button">
+                <span>奥马哈</span>
+              </button>
+              <button class="training-region training-region-stlo" data-training-region="stlo" type="button">
+                <span>圣洛</span>
+              </button>
+              <button class="training-unit training-unit-vii" data-training-unit="vii" type="button">
+                <strong>AL INF</strong>
+                <span>VII军</span>
+              </button>
+              <button class="training-unit training-unit-fifth" data-training-unit="fifth" type="button">
+                <strong>AL INF</strong>
+                <span>V军</span>
+              </button>
+              <div id="trainingArrow" class="training-arrow" aria-hidden="true"></div>
+              <div id="trainingBlast" class="training-blast" aria-hidden="true"></div>
+            </div>
+
+            <div class="training-toolbar" aria-label="教程操作栏">
+              <button class="mode-button active" data-training-tool="view" type="button">查看</button>
+              <button class="mode-button" data-training-tool="arrow" type="button">箭头</button>
+              <button class="mode-button" data-training-tool="support" type="button">支援</button>
+              <button class="text-button" data-training-support="naval" type="button">舰炮 x1</button>
+              <button id="trainingPauseButton" class="text-button" type="button">暂停</button>
+              <button id="trainingSpeedButton" class="text-button" type="button">速度 x1</button>
+            </div>
+          </section>
+
+          <aside class="training-status">
+            <span class="section-label">战术回放</span>
+            <div id="trainingLog" class="training-log"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="setup" class="setup-screen hidden">
+        <div class="setup-tactical-layer" aria-hidden="true">
+          <span class="topo-field topo-field-west"></span>
+          <span class="topo-field topo-field-east"></span>
+          <span class="vector-line vector-line-allied"></span>
+          <span class="vector-line vector-line-axis"></span>
+          <span class="vector-line vector-line-center"></span>
+          <span class="tactical-reticle reticle-west"></span>
+          <span class="tactical-reticle reticle-east"></span>
+          <span class="edge-ruler edge-ruler-top"></span>
+          <span class="edge-ruler edge-ruler-bottom"></span>
+        </div>
         <div class="setup-copy">
-          <span class="kicker">第一版原型</span>
-          <h2>选择你的最高指挥部</h2>
+          <div class="setup-meta">
+            <span class="kicker">第一版原型</span>
+            <span class="operation-code">OVERLORD / COMMAND TERMINAL</span>
+          </div>
+          <h2 class="balanced-heading">
+            <span>选择你的</span>
+            <span>最高指挥部</span>
+          </h2>
           <p>在多海滩诺曼底战区中查看态势、直接指挥部队、绘制进攻箭头，并用即时暂停掌控战役节奏。</p>
+          <div class="setup-time-indicator" aria-label="战役时间指示">
+            <span class="time-label">D-DAY</span>
+            <strong>1944-06-06</strong>
+            <span>05:30</span>
+          </div>
+          <label id="masterModeControl" class="master-mode-control locked">
+            <input id="masterModeToggle" type="checkbox" disabled />
+            <span>
+              <strong>大师模式</strong>
+              <small id="masterModeHint">通关一次后解锁：无玩家支援、自由部署、敌军支援强化。</small>
+            </span>
+          </label>
+          <div class="operation-select" aria-label="选择战役">
+            <button class="operation-card active" data-operation="normandy" type="button">
+              <span>01 / OVERLORD</span>
+              <strong>诺曼底登陆</strong>
+              <small>多海滩登陆、纵深突破、装甲反击。</small>
+            </button>
+            <button class="operation-card" data-operation="dragoon" type="button">
+              <span>02 / DRAGOON</span>
+              <strong>南法登陆</strong>
+              <small>空降封锁、港口推进、山地撤退线。</small>
+            </button>
+          </div>
         </div>
         <div class="faction-grid">
           <button class="faction-card allied" data-faction="allied">
-            <span>盟军远征军</span>
-            <strong>登陆、扩张、空海优势</strong>
+            <span class="faction-index">01</span>
+            <span class="faction-side">盟军远征军</span>
+            <strong class="balanced-heading">
+              <span>登陆、扩张</span>
+              <span>空海优势</span>
+            </strong>
             <small>建立滩头阵地，突破圣洛和卡昂方向。</small>
+            <span class="faction-action">选择阵营</span>
           </button>
           <button class="faction-card axis" data-faction="axis">
-            <span>德军西线司令部</span>
-            <strong>迟滞、防御、装甲反击</strong>
-            <small>判断主攻方向，守住纵深节点并切断补给。</small>
+            <span class="faction-index">02</span>
+            <span class="faction-side">德军西线司令部</span>
+            <strong class="balanced-heading">
+              <span>迟滞、防御</span>
+              <span>装甲反击</span>
+            </strong>
+            <small>判断主攻方向，守住纵深并切断补给。</small>
+            <span class="faction-action">选择阵营</span>
           </button>
         </div>
       </section>
@@ -80,6 +230,17 @@
             </button>
             <div class="panel-content">
               <div id="planList" class="plan-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-section collapsed" data-panel="deployment">
+            <button class="panel-toggle" type="button">
+              <span class="panel-icon">DEP</span>
+              <span>部署预备队</span>
+              <span class="panel-caret">▾</span>
+            </button>
+            <div class="panel-content">
+              <div id="deploymentPanel" class="deployment-list"></div>
             </div>
           </div>
 
@@ -130,6 +291,11 @@
                 <div><span class="legend-swatch axis-swatch"></span>德军控制 / 德军部队</div>
                 <div><span class="legend-swatch contested-swatch"></span>争夺区域</div>
               </div>
+              <div class="map-zoom-controls" aria-label="地图缩放控制">
+                <button id="zoomInButton" class="icon-button" type="button" title="放大地图">+</button>
+                <button id="zoomOutButton" class="icon-button" type="button" title="缩小地图">−</button>
+                <button id="zoomResetButton" class="icon-button" type="button" title="重置地图视角" aria-label="重置地图视角">↺</button>
+              </div>
             </div>
           </div>
 
@@ -144,48 +310,55 @@
               </marker>
             </defs>
             <rect width="1100" height="690" class="sea" />
-            <path class="coast" d="M0,430 C56,392 112,374 166,354 C126,326 93,288 82,235 C70,174 91,112 142,76 C194,39 270,48 309,93 C347,136 348,199 314,248 C288,286 250,310 198,326 C252,342 331,335 416,306 C520,270 624,272 724,246 C846,214 956,174 1100,96 L1100,690 L0,690 Z" />
-            <g class="real-map-base">
-              <path class="normandy-boundary" d="M145,74 C195,42 264,47 305,88 C350,133 354,195 319,248 C292,288 249,316 198,330 C262,348 342,338 420,310 C526,272 630,274 727,248 C846,216 956,176 1094,102 L1098,620 C1012,630 938,614 858,640 C749,675 642,631 546,650 C444,670 339,641 248,658 C151,676 75,622 2,634 L0,430 C54,394 112,374 166,356 C123,326 91,286 80,236 C67,174 92,111 145,74 Z" />
+            <image class="map-background" href="./assets/normandy-map-background-hd.jpeg?v=20260704-inset" x="0" y="0" width="1100" height="690" preserveAspectRatio="xMidYMid meet" />
+            <g class="map-edge-frame">
+              <rect x="0" y="0" width="1100" height="70" />
+              <rect x="0" y="620" width="1100" height="70" />
+              <rect x="0" y="0" width="32" height="690" />
+              <rect x="1068" y="0" width="32" height="690" />
+              <rect class="map-inner-frame" x="32" y="70" width="1036" height="550" />
+            </g>
+            <path class="coast legacy-map-layer" d="M0,430 L72,398 L138,362 L120,322 L104,272 L94,218 L100,160 L126,116 L120,84 L162,62 L214,50 L258,68 L286,106 L304,150 L292,190 L266,222 L306,262 C336,298 382,310 438,294 C548,262 646,270 740,246 C858,216 962,166 1100,96 L1100,690 L0,690 Z" />
+            <g class="real-map-base legacy-map-layer">
+              <path class="normandy-boundary" d="M126,116 L120,84 L162,62 L214,50 L258,68 L286,106 L304,150 L292,190 L266,222 L306,262 C336,298 382,310 438,294 C548,262 646,270 740,246 C858,216 962,166 1094,102 L1098,620 C1012,630 938,614 858,640 C749,675 642,631 546,650 C444,670 339,641 248,658 C151,676 75,622 2,634 L0,430 L72,398 L138,362 L120,322 L104,272 L94,218 L100,160 Z" />
               <path class="regional-road major-road" d="M72,520 C168,492 256,458 354,430 C470,396 592,365 710,326 C830,287 942,224 1056,142" />
-              <path class="regional-road major-road" d="M180,285 C225,335 264,388 300,462 C334,530 380,590 470,640" />
+              <path class="regional-road major-road" d="M174,112 C190,184 207,270 245,372 C268,432 322,514 420,580 C448,602 470,640 470,640" />
               <path class="regional-road" d="M210,424 C314,405 420,414 520,446 C630,482 724,518 820,536 C920,554 1004,520 1070,474" />
               <path class="regional-road" d="M565,355 C636,374 706,397 764,430 C820,462 860,505 894,552" />
-              <path class="regional-road" d="M164,150 C187,212 195,274 185,340 C176,400 150,455 118,510" />
+              <path class="regional-road" d="M124,146 C136,206 154,272 186,338 C214,396 220,456 118,510" />
               <path class="regional-road minor-road" d="M405,292 C412,344 433,393 468,438 C514,498 565,542 624,579" />
               <path class="regional-road minor-road" d="M690,248 C687,303 697,357 724,408 C751,462 785,509 829,552" />
-              <text class="sea-label" x="304" y="93">英吉利海峡</text>
               <g class="town-labels">
-                <circle cx="165" cy="128" r="4" /><text x="176" y="133">瑟堡</text>
-                <circle cx="245" cy="372" r="4" /><text x="257" y="377">圣梅尔埃格利斯</text>
-                <circle cx="298" cy="462" r="4" /><text x="310" y="467">卡朗唐</text>
-                <circle cx="420" cy="580" r="4" /><text x="433" y="585">圣洛</text>
-                <circle cx="580" cy="455" r="4" /><text x="593" y="460">贝叶</text>
-                <circle cx="792" cy="502" r="4" /><text x="805" y="507">卡昂</text>
-                <circle cx="970" cy="440" r="4" /><text x="982" y="445">奥恩桥</text>
-                <circle cx="1040" cy="140" r="4" /><text x="972" y="136">勒阿弗尔</text>
+                <circle cx="178" cy="112" r="4" />
+                <circle cx="245" cy="372" r="4" />
+                <circle cx="298" cy="462" r="4" />
+                <circle cx="420" cy="580" r="4" />
+                <circle cx="580" cy="455" r="4" />
+                <circle cx="792" cy="502" r="4" />
+                <circle cx="970" cy="440" r="4" />
+                <circle cx="1040" cy="140" r="4" />
               </g>
               <g class="route-shields">
-                <rect x="542" y="374" width="36" height="20" rx="4" /><text x="560" y="388">N13</text>
-                <rect x="725" y="405" width="36" height="20" rx="4" /><text x="743" y="419">N13</text>
-                <rect x="330" y="438" width="42" height="20" rx="4" /><text x="351" y="452">N174</text>
-                <rect x="870" y="535" width="36" height="20" rx="4" /><text x="888" y="549">A13</text>
+                <rect x="542" y="374" width="36" height="20" rx="4" />
+                <rect x="725" y="405" width="36" height="20" rx="4" />
+                <rect x="330" y="438" width="42" height="20" rx="4" />
+                <rect x="870" y="535" width="36" height="20" rx="4" />
               </g>
             </g>
-            <g class="terrain-surface">
+            <g class="terrain-surface legacy-map-layer">
               <path class="terrain-plain" d="M435,313 C555,272 676,254 818,220 C921,196 1014,160 1096,112 L1098,689 L482,689 C530,604 567,537 602,454 C642,358 706,318 815,292 C723,302 628,326 535,382 C492,394 461,368 435,313 Z" />
               <path class="terrain-bocage" d="M150,438 C224,397 332,398 430,443 C522,486 571,561 540,662 L278,689 L0,689 L0,424 C42,410 88,402 150,438 Z" />
               <path class="terrain-marsh" d="M104,343 C166,310 251,314 322,354 C384,390 397,455 340,507 C280,559 183,550 117,498 C56,450 52,381 104,343 Z" />
-              <path class="terrain-upland" d="M52,80 C116,38 214,54 253,124 C293,196 244,276 143,286 C58,294 18,227 35,154 C40,128 42,104 52,80 Z" />
+              <path class="terrain-upland" d="M118,88 L162,58 L214,54 L264,78 L300,120 L312,168 L292,208 L306,250 L344,310 L258,314 L176,330 L138,292 L116,238 L100,178 L100,138 Z" />
               <path class="terrain-valley" d="M853,250 C895,278 926,330 935,398 C946,482 906,566 840,626 C806,589 788,546 800,493 C811,445 847,412 858,364 C869,317 842,282 853,250 Z" />
             </g>
-            <g class="map-detail">
-              <path class="contour contour-major" d="M66,127 C98,83 174,78 213,116 C255,157 236,218 184,244 C123,276 64,240 62,177 C61,158 60,141 66,127 Z" />
-              <path class="contour" d="M96,142 C125,111 179,111 202,145 C224,179 206,219 166,230 C122,242 88,215 88,175 C88,160 89,150 96,142 Z" />
-              <path class="contour" d="M124,155 C145,139 178,143 190,166 C202,190 185,213 157,217 C128,221 110,200 113,176 C115,166 118,160 124,155 Z" />
-              <path class="contour contour-minor" d="M42,216 C80,283 173,304 243,264 C286,239 305,194 286,143" />
-              <path class="contour contour-minor" d="M84,246 C127,280 194,282 239,242 C267,218 276,178 260,137" />
-              <path class="contour contour-minor" d="M126,259 C168,270 211,256 237,222 C255,198 259,169 249,141" />
+            <g class="map-detail legacy-map-layer">
+              <path class="contour contour-major" d="M128,116 L166,86 L220,78 L260,98 L288,138 L284,178 L260,214 L282,250" />
+              <path class="contour" d="M142,154 L174,124 L222,116 L250,142 L258,180 L238,220 L252,258" />
+              <path class="contour" d="M152,204 L184,172 L224,164 L238,194 L222,234 L232,270" />
+              <path class="contour contour-minor" d="M116,176 C150,142 214,132 276,158" />
+              <path class="contour contour-minor" d="M124,226 C158,266 214,284 270,244" />
+              <path class="contour contour-minor" d="M144,286 C188,318 254,306 302,266" />
               <path class="contour contour-major" d="M66,360 C135,325 236,326 314,371 C382,410 395,476 337,526 C269,586 151,559 85,496 C34,447 26,389 66,360 Z" />
               <path class="contour" d="M103,379 C161,351 238,355 295,392 C347,426 353,477 310,516 C258,564 169,543 121,493 C85,455 75,402 103,379 Z" />
               <path class="contour contour-minor" d="M145,402 C189,382 248,388 286,417 C324,446 325,481 291,511 C251,546 185,531 151,492 C125,463 116,416 145,402 Z" />
@@ -213,44 +386,35 @@
               <path class="contour beach-ridge" d="M746,252 C850,224 955,205 1060,144" />
               <path class="river river-major" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
               <path class="river-label-path" id="orneRiver" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
-              <path class="river" d="M235,60 C199,126 199,190 225,255 C242,302 255,374 247,447" />
-              <path class="river" d="M146,214 C165,276 197,323 239,354 C270,377 286,430 278,488" />
+              <path class="river" d="M232,114 C214,172 216,238 238,302 C252,342 258,390 247,447" />
+              <path class="river" d="M148,224 C174,276 206,322 240,352 C272,380 288,430 278,488" />
               <path class="river river-major" d="M354,684 C351,626 384,594 434,562 C476,535 491,494 470,455 C451,420 402,399 354,380" />
               <path class="river" d="M552,366 C513,395 482,423 462,455 C442,487 396,494 348,480" />
               <path class="river" d="M728,283 C710,336 721,391 764,430 C794,457 811,501 800,548" />
               <path class="river" d="M1000,170 C956,244 968,318 1032,390" />
-              <path class="road" d="M144,154 L185,360 L270,465 L415,585 L535,445 L770,500 L940,390" />
+              <path class="road" d="M174,112 L218,260 L245,372 L298,462 L420,580 L535,445 L770,500 L940,390" />
               <path class="road" d="M405,335 L535,445 L585,312 L730,285 L870,246" />
-              <text x="112" y="276">Cotentin</text>
-              <text x="558" y="251">Calvados Coast</text>
-              <text x="716" y="642">Normandy Interior</text>
-              <text class="terrain-label" x="246" y="445">Carentan marshes</text>
-              <text class="terrain-label" x="366" y="622">Saint-Lo hills</text>
-              <text class="terrain-label" x="798" y="548">Orne valley</text>
             </g>
+            <g id="operationMapBase"></g>
             <g id="connections"></g>
             <g id="regions"></g>
-            <g class="hydro-overlay">
+            <g class="hydro-overlay legacy-map-layer">
               <path class="river-overlay river-overlay-major" d="M918,276 C916,338 894,395 842,448 C806,486 788,548 796,620" />
-              <path class="river-overlay" d="M235,60 C199,126 199,190 225,255 C242,302 255,374 247,447" />
-              <path class="river-overlay" d="M146,214 C165,276 197,323 239,354 C270,377 286,430 278,488" />
+              <path class="river-overlay" d="M232,114 C214,172 216,238 238,302 C252,342 258,390 247,447" />
+              <path class="river-overlay" d="M148,224 C174,276 206,322 240,352 C272,380 288,430 278,488" />
               <path class="river-overlay river-overlay-major" d="M354,684 C351,626 384,594 434,562 C476,535 491,494 470,455 C451,420 402,399 354,380" />
               <path class="river-overlay" d="M552,366 C513,395 482,423 462,455 C442,487 396,494 348,480" />
               <path class="river-overlay" d="M728,283 C710,336 721,391 764,430 C794,457 811,501 800,548" />
               <path class="river-overlay" d="M1000,170 C956,244 968,318 1032,390" />
-              <text class="river-name" x="877" y="486">Orne</text>
-              <text class="river-name" x="420" y="547">Vire</text>
-              <text class="river-name" x="502" y="433">Aure</text>
-              <text class="river-name" x="196" y="424">Douve</text>
-              <text class="river-name" x="208" y="244">Merderet</text>
-              <text class="river-name" x="748" y="454">Seulles</text>
             </g>
             <g id="airSeaAssets"></g>
             <g id="plans"></g>
             <g id="battleMarkers"></g>
             <g id="regionLabels"></g>
             <g id="units"></g>
+            <g id="supportEffects"></g>
             </svg>
+            <div class="map-pan-hint">滚轮缩放 / 按住鼠标中键拖动</div>
           </div>
 
           <div class="center-bottom-panel">
@@ -315,7 +479,7 @@
           <div class="tutorial-grid">
             <article>
               <h3>你的目标</h3>
-              <p>选择阵营后，在诺曼底多海滩战区争夺控制区、胜利点和有效战力。盟军需要稳固登陆场并夺取纵深目标；德军需要压制滩头、保存装甲并反击关键节点。</p>
+              <p>选择阵营后，在诺曼底多海滩战区争夺控制区、胜利点和有效战力。盟军需要扩大登陆场、夺取圣洛或卡昂并保留足够有生力量；德军需要守住纵深、压制盟军有效登陆场并保留足够兵力。</p>
             </article>
             <article>
               <h3>基本操作</h3>
@@ -349,6 +513,18 @@
               <h3>防御</h3>
               <p>防御是区块工事、地形遮蔽和守军阵地的综合值。进攻时敌方防御越高，推进越慢，攻击方更容易损失组织和兵力；支援火力可以临时削弱部分防御。</p>
             </article>
+            <article>
+              <h3>大师模式</h3>
+              <p>通关一次后解锁。大师模式下玩家不能使用支援，己方陆军开局进入预备队，可自行选择区块部署；AI 拥有更强的独立支援池，但每个结算最多使用 1 次全图伤害支援，同类型全图支援至少间隔 1 个结算回合。</p>
+            </article>
+            <article>
+              <h3>胜利判定</h3>
+              <p>盟军胜利需要控制足够关键节点或形成多处登陆场，并确保己方剩余兵力高于开局 20%。德军胜利需要累计下达至少 3 次作战命令，守住 2 个纵深节点、确保 4 个海滩、将盟军有效登陆场压至 1 个以内，兵力高于开局 20%，达标当回合计为稳定战线 1/2，并连续保持到 2/2。</p>
+            </article>
+            <article>
+              <h3>有效登陆场</h3>
+              <p>海滩被盟军控制或争夺，且该海滩存在兵力至少 15、组织至少 10 的盟军单位时，会被视为盟军有效登陆场。德军必须把有效登陆场压到 1 个以内。</p>
+            </article>
           </div>
 
           <div class="tutorial-section">
@@ -374,11 +550,57 @@
               <div><strong>合并</strong><span>把同一区块、同军种的多支己方部队合并为一支更强部队。</span></div>
               <div><strong>撤退</strong><span>把选中己方部队撤到最近友方或无敌军区域，并受到组织、士气和补给惩罚。</span></div>
               <div><strong>空海军</strong><span>点击 AIR / NAV 军牌后指派目标。空军缓慢消耗敌军并支援进攻；海军压制沿岸并可与敌方空海军交战。</span></div>
+              <div><strong>部署预备队</strong><span>大师模式专用。先点击目标区块，再在左侧“部署预备队”中选择单位上场；部署到敌军所在区块会直接进入争夺。</span></div>
             </div>
           </div>
         </div>
       </section>
+
+      <div id="radioModal" class="radio-modal hidden" role="dialog" aria-modal="true" aria-labelledby="radioTitle">
+        <div class="radio-card">
+          <div class="radio-head">
+            <div>
+              <span class="section-label">COMMAND RADIO</span>
+              <h2 id="radioTitle">司令部电台</h2>
+            </div>
+            <button id="radioCloseButton" class="icon-button" type="button" aria-label="关闭电台">×</button>
+          </div>
+          <div class="radio-now">
+            <span id="radioStatus">待机</span>
+            <strong id="radioTrackTitle">远征军司令部</strong>
+            <small id="radioTrackMood">舒缓壮丽 / 指挥室主题</small>
+          </div>
+          <div id="radioTrackList" class="radio-track-list"></div>
+          <div class="radio-controls">
+            <button id="radioPlayButton" class="text-button" type="button">暂停</button>
+            <button id="radioLoopButton" class="text-button" type="button">列表循环</button>
+            <button id="radioMuteButton" class="text-button" type="button">音乐 开</button>
+          </div>
+          <p class="hint">进入电台会自动暂停战役。关闭电台后，会恢复到进入电台前的暂停/继续状态。</p>
+        </div>
+      </div>
+
+      <div id="achievementModal" class="achievement-modal hidden" role="dialog" aria-modal="true" aria-labelledby="achievementTitle">
+        <div class="achievement-card">
+          <div class="achievement-head">
+            <div>
+              <span class="section-label">DECORATIONS / FIELD RECORD</span>
+              <h2 id="achievementTitle">战役成就</h2>
+            </div>
+            <button id="achievementCloseButton" class="icon-button" type="button" aria-label="关闭成就">×</button>
+          </div>
+          <div class="achievement-summary">
+            <span id="achievementProgress">0/12</span>
+            <strong>作战档案会自动保存到本机。</strong>
+          </div>
+          <div id="achievementList" class="achievement-list"></div>
+        </div>
+      </div>
+
+      <div id="achievementToast" class="achievement-toast hidden" aria-live="polite"></div>
     </main>
-    <script src="./app.js?v=20260614-tutorial-rules"></script>
+    <audio id="storyMusic" src="./assets/audio/timepiece-prologue.wav?v=20260726-original" preload="auto" loop></audio>
+    <audio id="bgMusic" src="./assets/audio/radio-expedition-hq.wav?v=20260727-radio" preload="auto" loop></audio>
+    <script src="./app.js?v=20260728-achievement-feedback"></script>
   </body>
 </html>
